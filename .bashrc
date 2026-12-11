@@ -175,6 +175,7 @@ export NETHACKOPTIONS="!autopickup,align:neutral,boulder:0,dogname:Sparky,gender
 
 alias pandoc="pandoc --pdf-engine=typst"
 
+
 # Rust
 export PATH=$PATH:~/.cargo/bin
 
