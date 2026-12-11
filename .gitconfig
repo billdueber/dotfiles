@@ -1,3 +1,6 @@
+[diff]
+    external = difft
+
 [alias]
 
 ##### Taken from https://github.com/ironcodestudio/ironcode-git-enhancements
@@ -7,7 +10,6 @@
 
 #######
 
-
 #### Taken from https://github.com/thoughtbot/dotfiles ###
 
 br = "! f() { git for-each-ref --sort=committerdate refs/remotes refs/heads/ --format='%(color:green)%(committerdate:short)%(color:reset) %(HEAD) %(color:yellow)%(refname:short)%(color:reset) - %(contents:subject) - %(authorname)'; }; f | grep -v 'origin/HEAD' | grep -v 'origin/master' | sort -r"
@@ -15,6 +17,7 @@ br = "! f() { git for-each-ref --sort=committerdate refs/remotes refs/heads/ --f
 
 ########
 
+  root = rev-parse --show-toplevel
   ds = diff --staged
   st = status -sb
 
@@ -38,13 +41,13 @@ br = "! f() { git for-each-ref --sort=committerdate refs/remotes refs/heads/ --f
 
   preb = "! f() { br=$( git rev-parse --abbrev-ref HEAD); echo Rebasing from origin/$br; sleep 1.5;  git pull --rebase origin $br;  }; f"
 
-  prebmaster = "! f() { echo Rebasing from origin/master; sleep 1.5;  git pull --rebase origin master;  }; f"
+  prebmain = "! f() { echo Rebasing from origin/main; sleep 1.5;  git pull --rebase origin master;  }; f"
 
   diff = '! f() { if [[ command -v diff-so-fancy ]] ; then pager="diff-so-fancy --markEmptyLines=false| less --tabs=4 -RFX"; else pager=less;fi; git diff --word-diff $* --; }; f'
   
   dc = diff --cached
 
-  tags = "! f() { git tag -n1 -l --sort=taggerdate; }; f"
+  tags = "! f() { git tag -l --sort=-creatordate --format='%(creatordate:short) | %(refname:short) | %(contents:subject)'; }; f"
 
   list = ls-tree -r -t --name-only HEAD
   cleanup = gc --aggressive --prune
@@ -53,13 +56,12 @@ br = "! f() { git for-each-ref --sort=committerdate refs/remotes refs/heads/ --f
 
   when = log --follow --diff-filter=A
 
-  up = "! f() { br=$( git rev-parse --abbrev-ref HEAD); echo Pushing to origin/$br; git push origin $br;  }; f"
-  fup = "! f() { br=$( git rev-parse --abbrev-ref HEAD); echo Force pushing to origin/$br; sleep 2; git push -f origin $br;  }; f"
+  up = "! f() { remote=${1:-origin}; if ! git remote get-url \"$remote\" > /dev/null 2>&1; then echo \"Error: remote '$remote' does not exist.\"; git remote; exit 1; fi; br=$( git rev-parse --abbrev-ref HEAD); echo Pushing to $remote/$br; git push $remote $br;  }; f"
+  fup = "! f() { remote=${1:-origin}; if ! git remote get-url \"$remote\" > /dev/null 2>&1; then echo \"Error: remote '$remote' does not exist.\"; git remote; exit 1; fi; br=$( git rev-parse --abbrev-ref HEAD); echo Force pushing to $remote/$br; sleep 2; git push -f $remote $br;  }; f"
 
   squash = "! f() { sha=\"HEAD~${1}\"; git rebase --autosquash -i $sha; }; f"
 
   typo = "! f() { git commit -a --squash=HEAD; EDITOR=true VISUAL=true git rebase -i --autosquash HEAD~2; }; f"
-
 
   rem = remote --verbose
 
@@ -117,6 +119,8 @@ br = "! f() { git for-each-ref --sort=committerdate refs/remotes refs/heads/ --f
 
 [credential]
 	helper = osxkeychain
+	helper = 
+	helper = /usr/local/share/gcm-core/git-credential-manager
 
 [grep]
 	lineNumber = true
@@ -130,9 +134,10 @@ br = "! f() { git for-each-ref --sort=committerdate refs/remotes refs/heads/ --f
 	protocol = ssh
 
 [filter "lfs"]
-	clean = git lfs clean %f
-	smudge = git lfs smudge %f
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
 	required = true
+	process = git-lfs filter-process
 
 [merge]
 	ff = false
@@ -145,3 +150,20 @@ br = "! f() { git for-each-ref --sort=committerdate refs/remotes refs/heads/ --f
 [rebase]
   autosquash = true
 
+[safe]
+	directory = /app
+	directory = /opt/app/vendor/solr_cloud-connection
+	directory = /opt/app/vendor/solr_cloud-connection
+[credential "https://dev.azure.com"]
+	useHttpPath = true
+[credential "https://huggingface.co"]
+	provider = generic
+[init]
+	defaultBranch = main
+[lfs "customtransfer.xet"]
+	path = git-xet
+	args = transfer
+	concurrent = true
+[credential "https://github.com"]
+	helper = 
+	helper = !gh auth git-credential
